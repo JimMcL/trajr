@@ -541,7 +541,18 @@ test_that("Expected square displacement of regular paths", {
 
   # Steps of length 5 in one direction
   trj <- TrajFromCoords(data.frame(x = 3 * 0:10, y = 4 * 0:10))
-  expect_equal(TrajExpectedSquareDisplacement(trj, c(1, 2, 10)), c(25, 100, 2500))
+  for (eqn1 in c(TRUE, FALSE)) {
+    expect_equal(TrajExpectedSquareDisplacement(trj, c(1, 2, 10), eqn1), c(25, 100, 2500))
+  }
+
+  # A regular polygon ends where it starts, and the result must not be negative
+  esd <- sapply(3:40, function(n) {
+    heading <- 2 * pi / n * (1:n)
+    trj <- TrajFromCoords(data.frame(x = c(0, cumsum(cos(heading))), y = c(0, cumsum(sin(heading)))))
+    TrajExpectedSquareDisplacement(trj, n)
+  })
+  expect_true(all(esd >= 0))
+  expect_equal(esd, rep(0, 38))
 })
 
 test_that("straightness r", {
