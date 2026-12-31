@@ -265,17 +265,15 @@ TrajExpectedSquareDisplacement <- function(trj, n = nrow(trj), eqn1 = TRUE, comp
   l2 <- mean(sl ^ 2)
   c <- mean(cos(ta), na.rm = TRUE)
   s <- mean(sin(ta), na.rm = TRUE)
-  s2 <- s^2
 
   if (eqn1) {
-    # Eqn 1
-    alpha <- atan2(s, c)
-    gamma <- ((1 - c)^2 - s2) * cos((n + 1) * alpha) - 2 * s * (1 - c) * sin((n + 1) * alpha)
-    esd <- n * l2 + 2 * l^2 * ((c - c^2 - s2) * n  - c) / ((1 - c)^2 + s2) +
-      2 * l^2 * ((2 * s2 + (c + s2) ^ ((n + 1) / 2)) / ((1 - c)^2 + s2)^2) * gamma
-    # There seems to be a bug in the expression - for very straight trajectories,
-    # value is negative although it seems to have a reasonable absolute value
-    abs(esd)
+    # Eqn 1, written as the sum that it is the closed form of. The closed form
+    # divides by (1 - c)^2 + s^2, which is almost 0 for very straight trajectories
+    z <- complex(real = c, imaginary = s)
+    sapply(n, function(n) {
+      k <- seq_len(max(n - 1, 0))
+      n * l2 + 2 * l^2 * sum((n - k) * Re(z^k))
+    })
   } else {
     # Eqn 2
     n * l2 + 2 * l^2 * c / (1 - c) * (n - (1 - c^n) / (1 - c))
