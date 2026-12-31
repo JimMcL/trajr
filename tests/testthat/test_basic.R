@@ -522,6 +522,39 @@ test_that("Expected square displacement", {
   l$coefficients[2] %>% expect_lt(-1.5) %>% expect_gt(-2)
 })
 
+test_that("Expected square displacement of regular paths", {
+  # Constant step length and turning angle: nothing is random, so the expected
+  # square displacement is the actual square displacement
+  heading <- 20 * pi / 180 * (0:11)
+  trj <- TrajFromCoords(data.frame(x = c(0, cumsum(cos(heading))), y = c(0, cumsum(sin(heading)))))
+  for (n in 1:12) {
+    expect_equal(TrajExpectedSquareDisplacement(trj, n), TrajDistance(trj, 1, n + 1) ^ 2)
+  }
+
+  # Turns of +60 and -60 degrees have mean sine 0, so both equations apply
+  heading <- pi / 3 * c(rep(0:1, 5), 0)
+  trj <- TrajFromCoords(data.frame(x = c(0, cumsum(cos(heading))), y = c(0, cumsum(sin(heading)))))
+  for (eqn1 in c(TRUE, FALSE)) {
+    esd <- sapply(1:3, function(n) TrajExpectedSquareDisplacement(trj, n, eqn1))
+    expect_equal(esd, c(1, 3, 5.5))
+  }
+
+  # Steps of length 5 in one direction
+  trj <- TrajFromCoords(data.frame(x = 3 * 0:10, y = 4 * 0:10))
+  for (eqn1 in c(TRUE, FALSE)) {
+    expect_equal(TrajExpectedSquareDisplacement(trj, c(1, 2, 10), eqn1), c(25, 100, 2500))
+  }
+
+  # A regular polygon ends where it starts, and the result must not be negative
+  esd <- sapply(3:40, function(n) {
+    heading <- 2 * pi / n * (1:n)
+    trj <- TrajFromCoords(data.frame(x = c(0, cumsum(cos(heading))), y = c(0, cumsum(sin(heading)))))
+    TrajExpectedSquareDisplacement(trj, n)
+  })
+  expect_true(all(esd >= 0))
+  expect_equal(esd, rep(0, 38))
+})
+
 test_that("straightness r", {
   set.seed(1)
   n <- 200

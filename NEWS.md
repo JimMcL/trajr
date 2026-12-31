@@ -4,6 +4,7 @@
 
 * Add more 3d functionality: `Traj3DVelocity`, `Traj3DAcceleration` and `Traj3DSpeed`.
 * Fix bug in simulation vignette.
+* Fix equation 1 of `TrajExpectedSquareDisplacement` (the default). It returned wrong values, especially for small `n` and for nearly straight trajectories. Equation 2 now also works for straight trajectories.
 
 ## trajr 1.5.1
 
